@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Depth Theme Studio</title>
+<meta name="claude:search" content="Theme studio for a phone wallpaper with a depth effect: the wallpaper sits far back on the always-on display, moves slightly closer on the lock screen and returns on the home screen. Name the theme, choose a wallpaper, tune the effect and save a theme pack.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#eceef4;--bg2:#e0e3ee;--fg:#10121a;--mut:#5d6477;--card:rgba(255,255,255,.72);--line:rgba(16,18,26,.1);--acc:#1f2a6b;--accfg:#fff;--glow:rgba(90,110,255,.28);
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07080d;--bg2:#10121c;--fg:#f1f2f8;--mut:#9097ad;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--acc:#e8d9b4;--accfg:#15120a;--glow:rgba(110,120,255,.3)}}
+:root[data-theme="dark"]{--bg:#07080d;--bg2:#10121c;--fg:#f1f2f8;--mut:#9097ad;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--acc:#e8d9b4;--accfg:#15120a;--glow:rgba(110,120,255,.3)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%) var(--bg);color:var(--fg);font:500 15px/1.5 var(--sans);min-height:100%;padding:20px 18px 40px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.wrap{width:min(100%,440px);display:grid;gap:22px}
+header{display:grid;gap:6px}
+header small{color:var(--mut);font-size:13px}
+#name{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);font:400 38px/1.1 var(--serif);padding:2px 0 10px;outline:none}
+#name::placeholder{color:var(--mut)}
+#name:focus{border-color:var(--acc)}
+.stage{position:relative;display:grid;place-items:center;padding:22px 0 8px}
+.stage::before{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;background:var(--glow);filter:blur(60px);top:12%}
+.phone{--s:1;--dur:900ms;--dim:.4;position:relative;width:min(62vw,250px);aspect-ratio:9/19.5;border-radius:38px;padding:6px;background:linear-gradient(160deg,#4a4d5c,#12131a 40%,#34364a);box-shadow:0 30px 60px -20px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.12)}
+.screen{position:absolute;inset:6px;border-radius:32px;overflow:hidden;background:#000}
+.wall{position:absolute;inset:0;transform:scale(var(--s));transform-origin:50% 45%;transition:transform var(--dur) cubic-bezier(.22,.8,.24,1),filter var(--dur) ease;
+background:radial-gradient(70% 38% at 72% 28%,#ff55d8 0%,rgba(255,85,216,0) 70%),radial-gradient(90% 45% at 25% 95%,#d9e8ff 0%,rgba(217,232,255,0) 62%),linear-gradient(165deg,#0b1594,#2a2bdc 48%,#100e66)}
+.phone[data-state="aod"] .wall{filter:brightness(var(--dim))}
+.clock{position:absolute;left:0;right:0;top:15%;text-align:center;color:#fff;transition:opacity var(--dur) ease,transform var(--dur) ease;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+.clock b{display:block;font:400 62px/1 var(--serif)}
+.clock span{font-size:12px;opacity:.9}
+.phone[data-state="home"] .clock{opacity:0;transform:translateY(-8px)}
+.phone[data-state="aod"] .clock{opacity:.55;transform:scale(.88)}
+.dock{position:absolute;left:10%;right:10%;bottom:5%;display:flex;justify-content:space-between;transition:opacity var(--dur) ease}
+.dock i{width:15%;aspect-ratio:1;border-radius:28%;background:rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+.phone:not([data-state="home"]) .dock{opacity:0}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:12px;background:var(--acc);transition:transform .35s cubic-bezier(.22,.8,.24,1)}
+.seg button{position:relative;z-index:1;background:none;border:0;color:var(--mut);font:700 14px var(--sans);padding:12px 4px;border-radius:12px;cursor:pointer;transition:color .3s}
+.seg button[aria-pressed="true"]{color:var(--accfg)}
+.note{margin:0;text-align:center;color:var(--mut);font-size:13px;min-height:20px}
+.panel{display:grid;gap:16px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.panel label{display:grid;gap:6px;font-size:14px}
+.panel label span{display:flex;justify-content:space-between}
+.panel output{color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;gap:10px}
+.ghost{flex:1;position:relative;text-align:center;font:700 14px var(--sans);color:var(--fg);padding:13px 10px;border-radius:14px;border:1px solid var(--line);background:none;cursor:pointer}
+.ghost input{position:absolute;opacity:0;width:1px;height:1px}
+.cta{width:100%;border:0;border-radius:18px;padding:18px;font:400 24px var(--serif);background:var(--acc);color:var(--accfg);cursor:pointer;box-shadow:0 14px 34px -14px var(--glow);transition:transform .2s}
+.cta:active{transform:scale(.985)}
+.cta:disabled{opacity:.5}
+button:focus-visible,.ghost:focus-within,#name:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.fine{margin:0;text-align:center;color:var(--mut);font-size:12.5px}
+#msg{margin:0;text-align:center;font-size:14px;min-height:21px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <small>Depth Theme Studio</small>
+    <input id="name" type="text" maxlength="40" placeholder="Name your theme" aria-label="Theme name" autocomplete="off">
+  </header>
+
+  <section class="stage" aria-label="Phone preview">
+    <div class="phone" id="phone" data-state="lock">
+      <div class="screen">
+        <div class="wall" id="wall"></div>
+        <div class="clock"><b>9:41</b><span>Tuesday, 8 December</span></div>
+        <div class="dock"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="seg" role="group" aria-label="Screen state">
+    <i id="thumb"></i>
+    <button data-s="aod" aria-pressed="false">AOD</button>
+    <button data-s="lock" aria-pressed="true">Lock</button>
+    <button data-s="home" aria-pressed="false">Home</button>
+  </div>
+  <p class="note" id="status"></p>
+
+  <div class="row">
+    <label class="ghost">Choose wallpaper<input type="file" id="pick" accept="image/*"></label>
+    <button class="ghost" id="play">Play sequence</button>
+  </div>
+
+  <div class="panel">
+    <label><span>Lock screen closeness <output id="o1">8%</output></span><input type="range" id="zoom" min="0" max="30" value="8"></label>
+    <label><span>AOD dimming <output id="o2">60%</output></span><input type="range" id="dim" min="0" max="90" value="60"></label>
+    <label><span>Transition time <output id="o3">0.9 s</output></span><input type="range" id="dur" min="2" max="30" value="9"></label>
+  </div>
+
+  <button class="cta" id="create">Create theme</button>
+  <p id="msg" role="status"></p>
+  <p class="fine">Saves a theme pack (.zip) with your wallpaper and depth settings. It isn’t an installable Honor theme file yet.</p>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var phone=$('phone'),wall=$('wall'),btns=document.querySelectorAll('[data-s]'),order=['aod','lock','home'];
+  var state='lock',zoom=.08,dim=.6,dur=900,timers=[],wallBlob=null,wallExt='png';
+  var text={aod:'AOD: wallpaper pushed back',lock:'Lock: wallpaper a little closer',home:'Home: back to the AOD distance'};
+  function apply(){
+    phone.dataset.state=state;
+    phone.style.setProperty('--s',state==='lock'?1+zoom:1);
+    $('status').textContent=text[state];
+    $('thumb').style.transform='translateX('+order.indexOf(state)*100+'%)';
+    btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===state?'true':'false')});
+  }
+  function stop(){timers.forEach(clearTimeout);timers=[]}
+  btns.forEach(function(b){b.addEventListener('click',function(){stop();state=b.dataset.s;apply()})});
+  $('play').addEventListener('click',function(){
+    stop();state='aod';apply();var d=dur+1400;
+    timers.push(setTimeout(function(){state='lock';apply()},d));
+    timers.push(setTimeout(function(){state='home';apply()},d*2));
+  });
+  $('zoom').addEventListener('input',function(e){zoom=e.target.value/100;$('o1').textContent=e.target.value+'%';apply()});
+  $('dim').addEventListener('input',function(e){dim=e.target.value/100;phone.style.setProperty('--dim',1-dim);$('o2').textContent=e.target.value+'%'});
+  $('dur').addEventListener('input',function(e){dur=e.target.value*100;phone.style.setProperty('--dur',dur+'ms');$('o3').textContent=(e.target.value/10).toFixed(1)+' s'});
+  $('pick').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    wallBlob=f;wallExt=(f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
+    var r=new FileReader();r.onload=function(){wall.style.background='url("'+r.result+'") center/cover no-repeat'};r.readAsDataURL(f);
+  });
+
+  function defaultPng(){
+    return new Promise(function(res){
+      var c=document.createElement('canvas');c.width=1080;c.height=2340;var x=c.getContext('2d'),g;
+      g=x.createLinearGradient(0,0,540,2340);g.addColorStop(0,'#0b1594');g.addColorStop(.48,'#2a2bdc');g.addColorStop(1,'#100e66');x.fillStyle=g;x.fillRect(0,0,1080,2340);
+      g=x.createRadialGradient(780,650,0,780,650,620);g.addColorStop(0,'rgba(255,85,216,1)');g.addColorStop(1,'rgba(255,85,216,0)');x.fillStyle=g;x.fillRect(0,0,1080,2340);
+      g=x.createRadialGradient(270,2220,0,270,2220,900);g.addColorStop(0,'rgba(217,232,255,1)');g.addColorStop(1,'rgba(217,232,255,0)');x.fillStyle=g;x.fillRect(0,0,1080,2340);
+      c.toBlob(res,'image/png');
+    });
+  }
+  function say(t){$('msg').textContent=t}
+  $('create').addEventListener('click',async function(){
+    var btn=this,name=($('name').value||'').trim();
+    if(!name){say('Give your theme a name first.');$('name').focus();return}
+    if(!window.JSZip){say('The export tool did not load. Check your connection and try again.');return}
+    var dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+    if(!dl){say('Saving files is not available in this view. Open the page in claude.ai to save.');return}
+    btn.disabled=true;say('Creating your theme…');
+    try{
+      var slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'theme';
+      var img=wallBlob||await defaultPng(),file='wallpaper.'+(wallBlob?wallExt:'png');
+      var z=new JSZip();
+      z.file('theme.json',JSON.stringify({name:name,wallpaper:file,depth:{aodScale:1,lockScale:+(1+zoom).toFixed(3),homeScale:1,aodDimming:dim,transitionMs:dur}},null,2));
+      z.file(file,img);
+      z.file('README.txt','Theme pack for "'+name+'".\nwallpaper: the image to use.\ntheme.json: how far the wallpaper moves on AOD, lock and home.\nThis is a design pack, not an installable Honor theme file.\n');
+      var out=await z.generateAsync({type:'blob'});
+      await dl.save({filename:slug+'-theme-pack.zip',data:out});
+      say('Theme pack ready for “'+name+'”.');
+    }catch(err){say(err&&err.code==='declined'?'Save cancelled.':'Could not save the file. Try again.')}
+    btn.disabled=false;
+  });
+  phone.style.setProperty('--dim',1-dim);apply();
+})();
+</script>
+</body>
+</html>

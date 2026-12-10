@@ -24,6 +24,9 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          build-tools-version: '34.0.0'
 
       - name: Install Cordova and Build APK
         run: |

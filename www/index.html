@@ -143,24 +143,30 @@ button:focus-visible,.ghost:focus-within,#name:focus-visible{outline:2px solid v
     var btn=this,name=($('name').value||'').trim();
     if(!name){say('Give your theme a name first.');$('name').focus();return}
     if(!window.JSZip){say('The export tool did not load. Check your connection and try again.');return}
-    var dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
-    if(!dl){say('Saving files is not available in this view. Open the page in claude.ai to save.');return}
-    btn.disabled=true;say('Creating your theme…');
-    try{
-      var slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'theme';
-      var img=wallBlob||await defaultPng(),file='wallpaper.'+(wallBlob?wallExt:'png');
-      var z=new JSZip();
-      z.file('theme.json',JSON.stringify({name:name,wallpaper:file,depth:{aodScale:1,lockScale:+(1+zoom).toFixed(3),homeScale:1,aodDimming:dim,transitionMs:dur}},null,2));
-      z.file(file,img);
-      z.file('README.txt','Theme pack for "'+name+'".\nwallpaper: the image to use.\ntheme.json: how far the wallpaper moves on AOD, lock and home.\nThis is a design pack, not an installable Honor theme file.\n');
-      var out=await z.generateAsync({type:'blob'});
-      await dl.save({filename:slug+'-theme-pack.zip',data:out});
-      say('Theme pack ready for “'+name+'”.');
-    }catch(err){say(err&&err.code==='declined'?'Save cancelled.':'Could not save the file. Try again.')}
-    btn.disabled=false;
+   btn.disabled=true;say('Creating your theme...');
+  try{
+    var slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'theme';
+    var img=wallBlob||await defaultPng(),file='wallpaper.'+(wallBlob?wallExt:'png');
+    var z=new JSZip();
+    z.file('theme.json',JSON.stringify({name:name,wallpaper:file,depth:{aodScale:1,lockScale:+(1+zoom).toFixed(3),dim:+dim,dur:+dur}}));
+    z.file(file,img);
+    z.file('README.txt','Theme pack for "'+name+'".\nwallpaper: the image to use.\nthe.json: how far the wallpaper zooms.');
+    var out=await z.generateAsync({type:'blob'});
+    var url=URL.createObjectURL(out);
+    var a=document.createElement('a');
+    a.href=url;
+    a.download=slug+'-theme-pack.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    say('Theme pack ready for "'+name+'".');
+  }catch(err){say('Could not save the file. Try again.')}
+  btn.disabled=false;
   });
   phone.style.setProperty('--dim',1-dim);apply();
 })();
 </script>
 </body>
 </html>
+
